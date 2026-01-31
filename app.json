@@ -3,6 +3,7 @@
     "name": "cookie-jar",
     "slug": "cookie-jar",
     "version": "1.0.0",
+    "scheme": "cookiejar",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -13,7 +14,11 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.arshmansuri.cookiejar",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -25,6 +30,13 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": ["expo-router", "expo-secure-store", "expo-font"],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "91a8d787-880e-4192-b1ab-e8df9feb2653"
+      }
     }
   }
 }
