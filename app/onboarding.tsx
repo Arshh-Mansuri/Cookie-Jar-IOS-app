@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Pressable, Dimensions } from "react-native";
+import { View, Text, StyleSheet, Pressable } from "react-native";
 import {
   colors,
   fonts,
@@ -9,31 +9,15 @@ import {
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import PagerView from "react-native-pager-view";
-import { useState, useRef, useEffect } from "react";
-import { Video, ResizeMode, Audio } from "expo-av";
-
-const { width, height } = Dimensions.get("window");
+import { useState, useRef } from "react";
 
 const slides = [
   {
-    type: "text",
     emoji: "🍪",
     title: "Your Cookie Jar",
     subtitle: "Store what moves you. Revisit when you need it.",
   },
   {
-    type: "video",
-    title: "",
-    subtitle: "This is what we help you capture.",
-  },
-  {
-    type: "text",
-    emoji: "🎧",
-    title: "Hear Your Words",
-    subtitle: "Your words, spoken back to you when you need them most.",
-  },
-  {
-    type: "text",
     emoji: "🔥",
     title: "Pull a Cookie",
     subtitle: "When life gets hard, reach in and remind yourself who you are.",
@@ -44,19 +28,13 @@ export default function Onboarding() {
   const [currentPage, setCurrentPage] = useState(0);
   const pagerRef = useRef<PagerView>(null);
 
-  useEffect(() => {
-    Audio.setAudioModeAsync({
-      playsInSilentModeIOS: true,
-    });
-  }, []);
-
   const handleContinue = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
     if (currentPage < slides.length - 1) {
       pagerRef.current?.setPage(currentPage + 1);
     } else {
-      router.replace("/paywall");
+      router.replace("/home");
     }
   };
 
@@ -70,28 +48,9 @@ export default function Onboarding() {
       >
         {slides.map((slide, index) => (
           <View key={index} style={styles.slide}>
-            {slide.type === "video" ? (
-              <View style={styles.videoSlide}>
-                <Video
-                  source={require("../assets/videos/Tiger_woods.mp4")}
-                  style={styles.video}
-                  resizeMode={ResizeMode.COVER}
-                  shouldPlay={currentPage === index}
-                  isLooping
-                  isMuted={false}
-                />
-                <View style={styles.videoOverlay}>
-                  <Text style={styles.title}>{slide.title}</Text>
-                  <Text style={styles.subtitle}>{slide.subtitle}</Text>
-                </View>
-              </View>
-            ) : (
-              <>
-                <Text style={styles.emoji}>{slide.emoji}</Text>
-                <Text style={styles.title}>{slide.title}</Text>
-                <Text style={styles.subtitle}>{slide.subtitle}</Text>
-              </>
-            )}
+            <Text style={styles.emoji}>{slide.emoji}</Text>
+            <Text style={styles.title}>{slide.title}</Text>
+            <Text style={styles.subtitle}>{slide.subtitle}</Text>
           </View>
         ))}
       </PagerView>
@@ -135,24 +94,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: spacing.lg,
-  },
-  videoSlide: {
-    flex: 1,
-    width: width,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  video: {
-    position: "absolute",
-    width: width,
-    height: height * 0.6,
-    borderRadius: borderRadius.lg,
-  },
-  videoOverlay: {
-    position: "absolute",
-    bottom: 40,
-    paddingHorizontal: spacing.lg,
-    alignItems: "center",
   },
   emoji: {
     fontSize: 80,

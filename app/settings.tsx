@@ -16,37 +16,19 @@ import {
 } from "../constants/theme";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
-import { useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Constants from "expo-constants";
 
 const APP_VERSION = Constants.expoConfig?.version || "1.0.0";
 const PRIVACY_POLICY_URL = "https://yourapp.com/privacy"; // Update this
 const CONTACT_EMAIL = "support@yourapp.com"; // Update this
+const FEATURE_REQUEST_URL = "https://forms.gle/b1XdNBkvV6PwRsrPA";
+const BUY_ME_COFFEE_URL = "https://buymeacoffee.com/arsh9898";
 
 export default function Settings() {
-  const [defaultVoice, setDefaultVoice] = useState<"male" | "female">("female");
-
-  useEffect(() => {
-    loadSettings();
-  }, []);
-
-  const loadSettings = async () => {
-    const voice = await AsyncStorage.getItem("default_voice");
-    if (voice === "male" || voice === "female") {
-      setDefaultVoice(voice);
-    }
-  };
-
   const handleBack = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     router.back();
-  };
-
-  const handleVoiceChange = async (voice: "male" | "female") => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setDefaultVoice(voice);
-    await AsyncStorage.setItem("default_voice", voice);
   };
 
   const handleClearData = () => {
@@ -60,8 +42,6 @@ export default function Settings() {
           text: "Clear All",
           style: "destructive",
           onPress: async () => {
-            // Note: This clears local storage only
-            // Supabase data would need separate deletion
             await AsyncStorage.clear();
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             Alert.alert("Done", "All local data has been cleared.");
@@ -69,29 +49,6 @@ export default function Settings() {
         },
       ],
     );
-  };
-
-  const handleRestorePurchases = async () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-
-    const isExpoGo = Constants.appOwnership === "expo";
-
-    if (isExpoGo) {
-      Alert.alert(
-        "Not Available",
-        "Restore purchases is not available in Expo Go. Please use a production build.",
-      );
-      return;
-    }
-
-    try {
-      const Purchases = require("react-native-purchases").default;
-      await Purchases.restorePurchases();
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      Alert.alert("Success", "Purchases restored successfully!");
-    } catch (error) {
-      Alert.alert("Error", "Failed to restore purchases. Please try again.");
-    }
   };
 
   const handleRateApp = () => {
@@ -111,6 +68,16 @@ export default function Settings() {
     Linking.openURL(`mailto:${CONTACT_EMAIL}?subject=Cookie Jar App Feedback`);
   };
 
+  const handleFeatureRequest = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    Linking.openURL(FEATURE_REQUEST_URL);
+  };
+
+  const handleBuyMeCoffee = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    Linking.openURL(BUY_ME_COFFEE_URL);
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -122,54 +89,9 @@ export default function Settings() {
       </View>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Voice Preference */}
+        {/* Data */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Voice Preference</Text>
-          <View style={styles.voiceSelector}>
-            <Pressable
-              style={[
-                styles.voiceOption,
-                defaultVoice === "female" && styles.voiceOptionActive,
-              ]}
-              onPress={() => handleVoiceChange("female")}
-            >
-              <Text style={styles.voiceEmoji}>👩</Text>
-              <Text
-                style={[
-                  styles.voiceText,
-                  defaultVoice === "female" && styles.voiceTextActive,
-                ]}
-              >
-                Female
-              </Text>
-            </Pressable>
-            <Pressable
-              style={[
-                styles.voiceOption,
-                defaultVoice === "male" && styles.voiceOptionActive,
-              ]}
-              onPress={() => handleVoiceChange("male")}
-            >
-              <Text style={styles.voiceEmoji}>👨</Text>
-              <Text
-                style={[
-                  styles.voiceText,
-                  defaultVoice === "male" && styles.voiceTextActive,
-                ]}
-              >
-                Male
-              </Text>
-            </Pressable>
-          </View>
-        </View>
-
-        {/* Account */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Account</Text>
-          <Pressable style={styles.menuItem} onPress={handleRestorePurchases}>
-            <Text style={styles.menuIcon}>🔄</Text>
-            <Text style={styles.menuText}>Restore Purchases</Text>
-          </Pressable>
+          <Text style={styles.sectionTitle}>Data</Text>
           <Pressable style={styles.menuItem} onPress={handleClearData}>
             <Text style={styles.menuIcon}>🗑️</Text>
             <Text style={[styles.menuText, styles.dangerText]}>
@@ -188,6 +110,14 @@ export default function Settings() {
           <Pressable style={styles.menuItem} onPress={handleContact}>
             <Text style={styles.menuIcon}>✉️</Text>
             <Text style={styles.menuText}>Contact Us</Text>
+          </Pressable>
+          <Pressable style={styles.menuItem} onPress={handleFeatureRequest}>
+            <Text style={styles.menuIcon}>💡</Text>
+            <Text style={styles.menuText}>Request a Feature</Text>
+          </Pressable>
+          <Pressable style={styles.menuItem} onPress={handleBuyMeCoffee}>
+            <Text style={styles.menuIcon}>☕</Text>
+            <Text style={styles.menuText}>Buy Me a Coffee</Text>
           </Pressable>
           <Pressable style={styles.menuItem} onPress={handlePrivacyPolicy}>
             <Text style={styles.menuIcon}>🔒</Text>
@@ -248,37 +178,6 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
     letterSpacing: 1,
     marginBottom: spacing.md,
-  },
-  voiceSelector: {
-    flexDirection: "row",
-    gap: spacing.md,
-  },
-  voiceOption: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.card,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
-    borderRadius: borderRadius.lg,
-    borderWidth: 2,
-    borderColor: colors.card,
-  },
-  voiceOptionActive: {
-    borderColor: colors.accent,
-  },
-  voiceEmoji: {
-    fontSize: 24,
-    marginRight: spacing.sm,
-  },
-  voiceText: {
-    color: colors.textMuted,
-    fontSize: fontSize.body,
-    fontFamily: fonts.medium,
-  },
-  voiceTextActive: {
-    color: colors.text,
   },
   menuItem: {
     flexDirection: "row",

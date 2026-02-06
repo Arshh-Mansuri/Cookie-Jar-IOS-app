@@ -1,8 +1,6 @@
 // lib/storage.ts
 import { supabase } from "../utils/supabase";
-import Purchases from "react-native-purchases";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import Constants from "expo-constants";
 
 export type CookieType = "text" | "tweet" | "youtube";
 
@@ -18,23 +16,7 @@ export interface Cookie {
   updated_at: string;
 }
 
-// Check if running in Expo Go
-const isExpoGo = Constants.appOwnership === "expo";
-
 async function getUserId(): Promise<string> {
-  // In production build, use RevenueCat
-  if (!isExpoGo) {
-    try {
-      const customerInfo = await Purchases.getCustomerInfo();
-      if (customerInfo?.originalAppUserId) {
-        return customerInfo.originalAppUserId;
-      }
-    } catch (e) {
-      console.log("RevenueCat not available");
-    }
-  }
-
-  // In Expo Go or fallback: use AsyncStorage
   let deviceId = await AsyncStorage.getItem("device_id");
 
   if (!deviceId) {

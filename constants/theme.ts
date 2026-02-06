@@ -37,6 +37,7 @@ export const fonts = {
 };
 
 export const fontSize = {
+  xs: 12,
   sm: 14,
   body: 16,
   lg: 18,

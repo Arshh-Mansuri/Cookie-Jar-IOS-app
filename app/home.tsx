@@ -4,7 +4,6 @@ import {
   StyleSheet,
   Pressable,
   Alert,
-  ActivityIndicator,
   Linking,
 } from "react-native";
 import {
@@ -18,27 +17,8 @@ import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import { getRandomCookie } from "../lib/storage";
 import { Ionicons } from "@expo/vector-icons";
-import { useSubscription } from "../lib/useSubscription";
-import Constants from "expo-constants";
-
-const isExpoGo = Constants.appOwnership === "expo";
 
 export default function Home() {
-  const { isSubscribed, isLoading } = useSubscription();
-
-  if (!isExpoGo && isLoading) {
-    return (
-      <View style={[styles.container, { justifyContent: "center", alignItems: "center" }]}>
-        <ActivityIndicator color={colors.accent} size="large" />
-      </View>
-    );
-  }
-
-  if (!isExpoGo && !isSubscribed) {
-    router.replace("/paywall");
-    return null;
-  }
-
   const handlePullCookie = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 

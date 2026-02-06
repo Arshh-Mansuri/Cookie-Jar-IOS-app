@@ -73,7 +73,12 @@ export default function Library() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     router.push({
       pathname: "/edit",
-      params: { id: item.id },
+      params: {
+        id: item.id,
+        text: item.text,
+        type: item.type,
+        url: item.url || "",
+      },
     });
   };
 

@@ -7,14 +7,11 @@ import {
   Inter_700Bold,
 } from "@expo-google-fonts/inter";
 import * as SplashScreen from "expo-splash-screen";
-import { useEffect, useRef } from "react";
-import { initRevenueCat } from "../lib/revenuecat";
+import { useEffect } from "react";
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const initialized = useRef(false);
-
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -27,13 +24,6 @@ export default function RootLayout() {
       SplashScreen.hideAsync();
     }
   }, [fontsLoaded]);
-
-  useEffect(() => {
-    if (!initialized.current) {
-      initialized.current = true;
-      initRevenueCat();
-    }
-  }, []);
 
   if (!fontsLoaded) {
     return null;
